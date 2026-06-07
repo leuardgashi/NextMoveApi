@@ -19,6 +19,21 @@ namespace NextMoveApi.Services
 
         public async Task<ServiceResult<string>> Login(LoginDto loginDto)
         {
+            if (string.IsNullOrWhiteSpace(loginDto.Username) || string.IsNullOrWhiteSpace(loginDto.Password))
+            {
+                return ServiceResult<string>.Fail(
+                    ErrorCodes.InvalidCredentials,
+                    "Username and Password are required.");
+            }
+
+            if (loginDto.Username.Length < 3 || loginDto.Username.Length > 100
+                || loginDto.Password.Length < 3 || loginDto.Password.Length > 100)
+            {
+                return ServiceResult<string>.Fail(
+                    ErrorCodes.InvalidCredentials,
+                    "Username and Password must be between 3 and 100 characters.");
+            }
+
             var user = await _context.Users
                 .FirstOrDefaultAsync(x => x.Username == loginDto.Username);
 

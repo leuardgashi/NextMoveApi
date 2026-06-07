@@ -18,9 +18,6 @@ namespace NextMoveApi.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginDto loginDto)
         {
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
-
             var result = await _authService.Login(loginDto);
 
             if (!result.Success)

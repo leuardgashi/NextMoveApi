@@ -1,0 +1,29 @@
+﻿version: "3.9"
+
+services:
+  nextmove.api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nextmove.api
+    ports:
+      - "5000:8080"
+    depends_on:
+      - nextmove.db
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=nextmove.db;Database=NextMoveDB;User Id=sa;Password=YourStrong!Passw0rd;TrustServerCertificate=True;
+
+  nextmove.db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: nextmove.db
+    ports:
+      - "1433:1433"
+    environment:
+      SA_PASSWORD: "YourStrong!Passw0rd"
+      ACCEPT_EULA: "Y"
+    volumes:
+      - sql_data:/var/opt/mssql
+
+volumes:
+  sql_data:

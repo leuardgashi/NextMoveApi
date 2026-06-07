@@ -21,9 +21,6 @@ namespace NextMoveApi.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateUrl(CreateShortUrl dto)
         {
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
-
             var result = await _urlService.Create(dto, User.GetUserId(), BaseUrl);
 
             if (!result.Success)
@@ -55,9 +52,6 @@ namespace NextMoveApi.Controllers
         [HttpPut("{shortCode}")]
         public async Task<IActionResult> UpdateUrl(string shortCode, UpdateShortUrl dto)
         {
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
-
             var result = await _urlService.Update(shortCode, dto, User.GetUserId(), BaseUrl);
 
             if (!result.Success)

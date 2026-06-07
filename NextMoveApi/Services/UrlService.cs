@@ -21,14 +21,28 @@ namespace NextMoveApi.Services
 
         public async Task<ServiceResult<ShortUrlResponse>> Create(CreateShortUrl dto, int userId, string baseUrl)
         {
+            if (string.IsNullOrWhiteSpace(dto.OriginalUrl))
+            {
+                return ServiceResult<ShortUrlResponse>.Fail(
+                    ErrorCodes.InvalidUrlOrAlias,
+                    "Original URL is required.");
+            }
+
+            if (dto.OriginalUrl.Length > 2048)
+            {
+                return ServiceResult<ShortUrlResponse>.Fail(
+                    ErrorCodes.InvalidUrlOrAlias,
+                    "URL cannot exceed 2048 characters.");
+            }
+
             if (!UrlValidator.IsValidUrl(dto.OriginalUrl))
             {
                 return ServiceResult<ShortUrlResponse>.Fail(
                     ErrorCodes.InvalidUrlOrAlias,
-                    "The URL is invalid.");
+                    "The URL format is invalid.");
             }
 
-            // Don't allow shortening your own short URLs
+            // Dont allow shortening your own short URLs
             if (UrlValidator.IsRedirectLoop(dto.OriginalUrl, baseUrl))
             {
                 return ServiceResult<ShortUrlResponse>.Fail(
@@ -40,6 +54,27 @@ namespace NextMoveApi.Services
 
             if (!string.IsNullOrWhiteSpace(dto.CustomAlias))
             {
+                if (dto.CustomAlias.Length < 3)
+                {
+                    return ServiceResult<ShortUrlResponse>.Fail(
+                        ErrorCodes.InvalidUrlOrAlias,
+                        "Custom alias must be at least 3 characters.");
+                }
+
+                if (dto.CustomAlias.Length > 50)
+                {
+                    return ServiceResult<ShortUrlResponse>.Fail(
+                        ErrorCodes.InvalidUrlOrAlias,
+                        "Custom alias cannot exceed 50 characters.");
+                }
+
+                if (!System.Text.RegularExpressions.Regex.IsMatch(dto.CustomAlias, @"^[a-zA-Z0-9-_]+$"))
+                {
+                    return ServiceResult<ShortUrlResponse>.Fail(
+                        ErrorCodes.InvalidUrlOrAlias,
+                        "Custom alias can only contain letters, numbers, hyphens and underscores.");
+                }
+
                 shortCode = UrlValidator.NormalizeAlias(dto.CustomAlias);
 
                 if (UrlValidator.IsReservedWord(shortCode))
@@ -139,11 +174,25 @@ namespace NextMoveApi.Services
                     "Short URL was not found.");
             }
 
+            if (string.IsNullOrWhiteSpace(dto.OriginalUrl))
+            {
+                return ServiceResult<ShortUrlResponse>.Fail(
+                    ErrorCodes.InvalidUrlOrAlias,
+                    "Original URL is required.");
+            }
+
+            if (dto.OriginalUrl.Length > 2048)
+            {
+                return ServiceResult<ShortUrlResponse>.Fail(
+                    ErrorCodes.InvalidUrlOrAlias,
+                    "URL cannot exceed 2048 characters.");
+            }
+
             if (!UrlValidator.IsValidUrl(dto.OriginalUrl))
             {
                 return ServiceResult<ShortUrlResponse>.Fail(
                     ErrorCodes.InvalidUrlOrAlias,
-                    "The URL is invalid.");
+                    "The URL format is invalid.");
             }
 
             if (UrlValidator.IsRedirectLoop(dto.OriginalUrl, baseUrl))

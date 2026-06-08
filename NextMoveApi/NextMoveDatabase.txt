@@ -1,0 +1,137 @@
+-- =============================================
+-- DATABASE
+-- =============================================
+
+CREATE DATABASE NextMoveDB;
+GO
+
+USE NextMoveDB;
+GO
+
+
+-- =============================================
+-- USERS
+-- =============================================
+
+CREATE TABLE Users
+(
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+
+    Username NVARCHAR(100) NOT NULL UNIQUE,
+
+    Email NVARCHAR(255) NOT NULL UNIQUE,
+
+    PasswordHash NVARCHAR(500) NOT NULL,
+
+    CreatedAt DATETIME NOT NULL DEFAULT GETUTCDATE()
+);
+
+GO
+
+
+-- =============================================
+-- SHORT URLS
+-- =============================================
+
+CREATE TABLE ShortUrls
+(
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+
+    UserId INT NOT NULL,
+
+    OriginalUrl NVARCHAR(2048) NOT NULL,
+
+    ShortCode NVARCHAR(50) NOT NULL,
+
+    CreatedAt DATETIME NOT NULL DEFAULT GETUTCDATE(),
+
+    ExpiresAt DATETIME NULL,
+
+    IsActive BIT NOT NULL DEFAULT 1,
+
+    TotalClicks INT NOT NULL DEFAULT 0,
+
+    LastClickedAt DATETIME NULL,
+
+    CONSTRAINT FK_ShortUrls_Users
+        FOREIGN KEY(UserId)
+        REFERENCES Users(Id)
+        ON DELETE CASCADE
+);
+
+GO
+
+
+-- =============================================
+-- CLICK EVENTS
+-- =============================================
+
+CREATE TABLE ClickEvents
+(
+    Id BIGINT IDENTITY(1,1) PRIMARY KEY,
+
+    ShortUrlId INT NOT NULL,
+
+    ClickedAt DATETIME NOT NULL DEFAULT GETUTCDATE(),
+
+    Referrer NVARCHAR(500) NULL,
+
+    UserAgent NVARCHAR(MAX) NULL,
+
+    CONSTRAINT FK_ClickEvents_ShortUrls
+        FOREIGN KEY(ShortUrlId)
+        REFERENCES ShortUrls(Id)
+        ON DELETE CASCADE
+);
+
+GO
+
+
+-- =============================================
+-- INDEXES
+-- =============================================
+
+CREATE UNIQUE INDEX IX_ShortUrls_ShortCode
+ON ShortUrls(ShortCode);
+
+GO
+
+CREATE INDEX IX_ShortUrls_UserId
+ON ShortUrls(UserId);
+
+GO
+
+CREATE INDEX IX_ClickEvents_ShortUrlId
+ON ClickEvents(ShortUrlId);
+
+GO
+
+CREATE INDEX IX_ClickEvents_ClickedAt
+ON ClickEvents(ClickedAt);
+
+GO
+
+
+-- =============================================
+-- SEEDED USERS
+-- =============================================
+
+INSERT INTO Users
+(
+    Username,
+    Email,
+    PasswordHash
+)
+VALUES
+(
+    'admin',
+    'admin@nextmove.com',
+    'TEMP_HASH'
+),
+(
+    'testuser',
+    'test@nextmove.com',
+    'TEMP_HASH'
+);
+
+GO

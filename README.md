@@ -74,7 +74,7 @@ Default JWT expiration configured in `appsettings.json`:
 From repository root:
 
 ```bash
-docker compose -f NextMoveApi/docker-compose.yml up --build
+docker compose -f NextMoveApi/docker-compose.yml up --build -d
 ```
 
 API will be available at:
@@ -101,7 +101,7 @@ Swagger:
 
 ## Database Seeding (Test Users)
 
-On startup, app seeds users if `Users` table is empty.
+On startup, app seeds required test users in an idempotent way (it inserts missing users if they do not exist).
 
 Seeded users:
 
@@ -170,9 +170,13 @@ Import:
 
 Defaults included:
 
-- `baseUrl = http://localhost:5201`
+- `baseUrl = http://localhost:5201` (local run)
 - Login uses seeded user credentials
 - Token is automatically stored in collection variable `token`
+
+For Docker Compose testing, set:
+
+- `baseUrl = http://localhost:5000`
 
 Recommended execution order:
 
@@ -193,3 +197,10 @@ Recommended execution order:
 
 - This project currently uses SQL Server in `docker-compose.yml`.
 - If running with Docker, API port is mapped as `5000:8080`.
+
+Useful Docker reset commands:
+
+```bash
+docker compose -f NextMoveApi/docker-compose.yml down -v
+docker compose -f NextMoveApi/docker-compose.yml up --build --force-recreate -d
+```

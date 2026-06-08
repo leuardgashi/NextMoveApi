@@ -1,0 +1,254 @@
+﻿next-move.md
+
+2026-01-29
+
+NextMove - URL Shortener Service
+
+Overview
+
+You are tasked with designing and implementing URL shortener service called "NextMove." This service will
+transform long URLs into short, shareable links while providing analytics and management capabilities.
+
+Business Context
+
+NextMove is a B2B service used by marketing teams and content creators to create branded short links,
+track click analytics, and manage link campaigns. The platform must demonstrate reliability and
+maintainability.
+
+System Responsibilities
+
+. URL Shortening: Generate unique, collision-free short codes for long URLs
+. Redirect Engine: Fast, reliable redirection from short URLs to original destinations
+. Analytics Tracking: Record and aggregate click data (timestamps, referrers, user agents)
+. Link Management: CRUD operations for user-owned links with expiration support
+. Rate Limiting: Protect the service from abuse [Bonus]
+
+Technical Requirements
+
+1. Tech Stack
+
+Required Technologies:
+.NET (Web API)
+SQL Server or PostgreSQL (primary data store)
+Entity Framework Core (ORM)
+Docker (containerization)
+Optional:
+Redis (caching and rate limiting)
+
+2. Short Code Generation
+
+Requirements:
+Generate URL-safe short codes (alphanumeric: a-z, A-Z, 0-9)
+Short codes should be 6-8 characters by default
+Implement collision detection and handling
+Support custom aliases (user-defined short codes)
+Ensure uniqueness across the system
+
+3. Redirect Engine
+
+1/6
+
+next-move.md
+
+2026-01-29
+
+Requirements:
+HTTP 301 (Permanent) or 302 (Temporary) redirects
+Target sub-100ms redirect latency
+Handle expired links gracefully (return 410 Gone or custom error page)
+Handle disabled/deleted links appropriately (404 Not Found)
+Caching Strategy [Bonus]:
+Cache popular links in memory or Redis
+Cache invalidation on link updates/deletion
+
+API Design
+
+REST API Endpoints (with proper HTTP semantics, status codes, and error handling):
+
+Authentication:
+
+POST /api/v1/auth/login
+
+URL Management (Authenticated):
+POST
+/api/v1/urls
+GET
+/api/v1/urls
+GET
+/api/v1/urls/{shortCode}
+PUT
+/api/v1/urls/{shortCode}
+DELETE /api/v1/urls/{shortCode}
+
+Analytics (Authenticated):
+GET /api/v1/urls/{shortCode}/stats
+GET /api/v1/urls/{shortCode}/clicks
+
+Redirect (Public):
+GET /{shortCode}
+
+API Examples
+
+Create Short URL
+2/6
+
+next-move.md
+
+2026-01-29
+
+Request:
+POST /api/v1/urls
+Content-Type: application/json
+Authorization: Bearer {token}
+{
+"originalUrl": "https://example.com/very/long/path/to/resource?
+with=query&params=here",
+"customAlias": "my-link",
+"expiresAt": "2026-03-01T00:00:00Z"
+}
+
+Response (201 Created):
+{
+"success": true,
+"data": {
+"id": "550e8400-e29b-41d4-a716-446655440000",
+"shortCode": "my-link",
+"shortUrl": "http://localhost:5000/my-link",
+"originalUrl": "https://example.com/very/long/path/to/resource?
+with=query&params=here",
+"createdAt": "2026-01-29T10:30:00Z",
+"expiresAt": "2026-03-01T00:00:00Z",
+"isActive": true
+},
+"errors": null
+}
+
+Get URL Statistics
+Response:
+{
+"success": true,
+"data": {
+"shortCode": "my-link",
+"originalUrl": "https://example.com/...",
+"totalClicks": 1542,
+"createdAt": "2026-01-29T10:30:00Z",
+"lastClickedAt": "2026-01-30T14:22:00Z",
+"clicksByDate": [
+{ "date": "2026-01-29", "clicks": 520 },
+{ "date": "2026-01-30", "clicks": 1022 }
+],
+"topReferrers": [
+{ "referrer": "twitter.com", "clicks": 430 },
+3/6
+
+next-move.md
+
+2026-01-29
+
+{ "referrer": "linkedin.com", "clicks": 280 }
+]
+},
+"errors": null
+}
+
+Error Response Format
+{
+"success": false,
+"data": null,
+"errors": [
+{
+"code": "URL_EXPIRED",
+"message": "This short URL has expired"
+}
+]
+}
+
+Validation & Business Rules
+
+URL Validation:
+
+Original URL must be a valid, well-formed URL (http/https)
+Maximum URL length: 2048 characters
+Prevent redirect loops (don't allow shortening your own short URLs)
+
+Custom Alias Rules:
+
+3-50 characters
+Alphanumeric, hyphens, and underscores only
+Case-insensitive uniqueness check
+Block reserved words (api, admin, health, swagger, etc.)
+
+Authorization:
+
+Users can only view/edit/delete their own URLs
+Click events are recorded for all redirects (public)
+
+Enterprise Considerations
+
+Performance
+
+Database Optimization: Indexed lookups for fast short code resolution
+Async Click Tracking: Don't block redirects on database writes [Bonus]
+
+Security
+
+4/6
+
+next-move.md
+
+2026-01-29
+
+Authentication: JWT-based authentication
+Input Validation:
+Rate Limiting: Protect creation endpoints from abuse [Bonus]
+Note: Seed a few test users in the database. Implement login to receive JWT token. No signup/registration flow required.
+
+Observability [Bonus]
+
+Structured Logging: Request tracing with correlation IDs
+
+Advanced Features [Optional/Bonus]
+
+Link Expiration Worker
+
+Background service (IHostedService) to flag/cleanup expired links
+
+QR Code Generation
+
+Generate QR codes for short URLs
+
+GET /api/v1/urls/{shortCode}/qr
+
+Bulk URL Shortening
+
+Accept array of URLs and return batch results
+POST /api/v1/urls/bulk
+
+Caching Layer
+
+Redis or in-memory caching for frequently accessed URLs
+Proper cache invalidation strategy
+
+Deliverables
+
+Required Deliverables
+
+. Source Code:
+Private GitHub repository
+. Documentation:
+README.md with setup instructions
+. Testing:
+Postman collection for APIs
+. Deployment:
+Dockerfile for the application
+5/6
+
+next-move.md
+
+2026-01-29
+
+docker-compose.yml
+
+including the database
+
+6/6

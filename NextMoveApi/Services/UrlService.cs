@@ -50,6 +50,19 @@ namespace NextMoveApi.Services
                     "Cannot create a short URL that redirects to this service.");
             }
 
+            if (dto.ExpiresAt.HasValue)
+            {
+                var expiresAtUtc = dto.ExpiresAt.Value.ToUniversalTime();
+                if (expiresAtUtc <= DateTime.UtcNow)
+                {
+                    return ServiceResult<ShortUrlResponse>.Fail(
+                        ErrorCodes.InvalidUrlOrAlias,
+                        "Expiration date must be in the future.");
+                }
+
+                dto.ExpiresAt = expiresAtUtc;
+            }
+
             string shortCode;
 
             if (!string.IsNullOrWhiteSpace(dto.CustomAlias))
@@ -202,6 +215,19 @@ namespace NextMoveApi.Services
                     "Cannot update URL to redirect to this service.");
             }
 
+            if (dto.ExpiresAt.HasValue)
+            {
+                var expiresAtUtc = dto.ExpiresAt.Value.ToUniversalTime();
+                if (expiresAtUtc <= DateTime.UtcNow)
+                {
+                    return ServiceResult<ShortUrlResponse>.Fail(
+                        ErrorCodes.InvalidUrlOrAlias,
+                        "Expiration date must be in the future.");
+                }
+
+                dto.ExpiresAt = expiresAtUtc;
+            }
+
             shortUrl.OriginalUrl = dto.OriginalUrl;
             shortUrl.ExpiresAt   = dto.ExpiresAt;
             shortUrl.IsActive    = dto.IsActive;
@@ -247,9 +273,16 @@ namespace NextMoveApi.Services
                 return RedirectResult.ErrorResult(RedirectError.Inactive);
             }
 
-            if (shortUrl.ExpiresAt.HasValue && shortUrl.ExpiresAt.Value < DateTime.UtcNow)
+            if (shortUrl.ExpiresAt.HasValue)
             {
-                return RedirectResult.ErrorResult(RedirectError.Expired);
+                var expiresAtUtc = shortUrl.ExpiresAt.Value.Kind == DateTimeKind.Unspecified
+                    ? DateTime.SpecifyKind(shortUrl.ExpiresAt.Value, DateTimeKind.Utc)
+                    : shortUrl.ExpiresAt.Value.ToUniversalTime();
+
+                if (expiresAtUtc <= DateTime.UtcNow)
+                {
+                    return RedirectResult.ErrorResult(RedirectError.Expired);
+                }
             }
 
             var clickEvent = new ClickEvent

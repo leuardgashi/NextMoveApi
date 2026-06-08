@@ -33,8 +33,9 @@
       "launchBrowser": true,
       "launchUrl": "http://localhost:5000/swagger",
       "environmentVariables": {
-        "ASPNETCORE_HTTPS_PORTS": "8081",
-        "ASPNETCORE_HTTP_PORTS": "8080"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_HTTP_PORTS": "8080",
+        "ConnectionStrings__DefaultConnection": "Server=host.docker.internal,1433;Database=NextMoveDB;User Id=sa;Password=YourStrong!Passw0rd;TrustServerCertificate=True;"
       },
       "publishAllPorts": true,
       "useSSL": false

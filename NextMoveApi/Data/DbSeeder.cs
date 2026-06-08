@@ -23,12 +23,7 @@ namespace NextMoveApi.Data
                 }
             }
 
-            if (await context.Users.AnyAsync())
-            {
-                return;
-            }
-
-            var users = new List<User>
+            var seedUsers = new List<User>
             {
                 new()
                 {
@@ -53,7 +48,20 @@ namespace NextMoveApi.Data
                 }
             };
 
-            await context.Users.AddRangeAsync(users);
+            var existingUsernames = await context.Users
+                .Select(u => u.Username.ToLower())
+                .ToListAsync();
+
+            var usersToInsert = seedUsers
+                .Where(u => !existingUsernames.Contains(u.Username.ToLower()))
+                .ToList();
+
+            if (usersToInsert.Count == 0)
+            {
+                return;
+            }
+
+            await context.Users.AddRangeAsync(usersToInsert);
             await context.SaveChangesAsync();
         }
     }
